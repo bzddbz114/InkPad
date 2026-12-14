@@ -1,39 +1,100 @@
-# 墨页手写 · InkPad
+<p align="center">
+  <a href="https://github.com/bzddbz114/InkPad/releases/download/v1.1/InkPad-1.1-demo.mp4"><img src="docs/media/inkpad.gif" width="100%" alt="墨页手写 InkPad · 在键盘上画抛物线、写下 y = x²，问 ChatGPT 斜率怎么算"></a>
+</p>
 
-在 ChatGPT 安卓应用的输入框里用手指或触控笔写字、列公式、画草图。墨页把笔迹转为图片，无需先保存到相册。识别由 ChatGPT 在收到图片后完成。
+<p align="center">
+  <strong>在 ChatGPT 安卓应用里写公式、画草图，把笔迹作为图片提问。</strong><br>
+  支持手指和触控笔，无需先存到相册。
+</p>
 
-**[下载 Android 安装包 v1.1](https://github.com/bzddbz114/InkPad/releases/download/v1.1/InkPad-1.1.apk)** · [查看发布说明和校验值](https://github.com/bzddbz114/InkPad/releases/tag/v1.1)
+<p align="center">
+  <a href="https://github.com/bzddbz114/InkPad/releases/download/v1.1/InkPad-1.1.apk"><img src="docs/media/download.png" width="42%" alt="下载 APK v1.1"></a>
+  &nbsp;
+  <a href="https://github.com/bzddbz114/InkPad/releases/download/v1.1/InkPad-1.1-demo.mp4"><img src="docs/media/demo.png" width="42%" alt="下载 15 秒宣传片 MP4，含配乐"></a>
+</p>
 
-适用于 Android 10 及以上平板，目标应用包名为 `com.openai.chatgpt`。这是独立开发的非官方输入法。
+<p align="center">
+  <a href="#快速上手">快速上手</a> ·
+  <a href="#添加图片">添加图片</a> ·
+  <a href="#隐私与草稿">隐私与草稿</a> ·
+  <a href="#开发与测试">开发与测试</a> ·
+  <a href="https://github.com/bzddbz114/InkPad/releases/tag/v1.1">发布说明</a>
+</p>
 
-## 从平板开始
+## 快速上手
 
-1. 在平板上下载并安装 `InkPad-1.1.apk`。装过上一版可以直接覆盖更新。安装后打开「墨页手写」。也可以在下方试写，不启用输入法就能复制或分享笔迹。
-2. 点「1 启用键盘」，在系统输入法列表里开启「墨页手写」。如果系统没有跳到对应页面，在系统设置里搜索「管理输入法」。输入法具有处理输入的能力，请只启用你信任的输入法。
-3. 返回墨页，点「2 切换键盘」，选「墨页手写」。点「3 打开 ChatGPT」，在目标对话里点输入框。若外接键盘导致软键盘不显示，检查系统的屏幕键盘显示选项。
-4. 用手指或触控笔写字、画图、列公式。点「展开」可增大画布。「仅用笔」会忽略手指，如果笔无法书写，关闭它。橡皮按笔画擦除，清空后可以撤销。工具栏太窄时可横向滑动。
-5. 按下方说明把笔迹添加到 ChatGPT。无需存入相册。发送前确认图片预览和目标对话，写下一张前点「清空」。
-6. 「转成文字」「解题」「检查步骤」只会在光标处填入对应的提示词。可以在插图前使用。键盘不会自动发送消息。检查 ChatGPT 的识别结果时，请留意数字、符号和上下标。
-7. 点「换键盘」恢复原来的输入法。在其他应用或密码框中，墨页只提供返回或切换键盘的选项。若要停用，在系统输入法列表内关闭墨页即可。
+墨页是一款为 **Android 10 及以上平板**开发的非官方输入法，适配 ChatGPT 安卓应用（`com.openai.chatgpt`）。墨页把笔迹转成 PNG，ChatGPT 收到图片后负责识别。
 
-## 不存相册就能添加图片
+1. **安装并试写**　下载 [InkPad-1.1.apk](https://github.com/bzddbz114/InkPad/releases/download/v1.1/InkPad-1.1.apk)，打开「墨页手写」。先在试写区画一笔，暂时不启用键盘也能复制或分享图片。
+2. **启用并切换**　点「1 启用键盘」，在系统输入法列表中开启墨页。回到应用，点「2 切换键盘」并选中它。
+3. **写下问题**　点「3 打开 ChatGPT」，进入对话并点输入框。写好后添加图片，确认预览和目标对话，再点发送。用完点「换键盘」切回原来的输入法。
 
-键盘根据输入框和系统提供的功能显示按钮，其他选项收在「更多」里。每点一次按钮，就会生成当前画布的独立 PNG 快照。停笔和清空不会自动上传。
+<details>
+<summary><strong>查看设置页和试写区</strong></summary>
 
-- **插入图片**。输入框声明支持 PNG 时，会优先显示此按钮。点一下将图片交给当前输入框，看到附件预览后再发送。若未显示预览，试试下一种方式。
-- **复制图片**。点一下，然后长按当前对话输入框，选择粘贴。如果没有粘贴选项，或显示的是文件地址而非图片，请勿发送，改用「文件选图」。
-- **分享给 ChatGPT**。把图片直接交给系统指定的 ChatGPT 应用。该入口需要接收端支持图片分享，可能会打开新对话，原对话中的提示词不会随图片转移。
-- **文件选图**。点该按钮，等画布下方提示出现。回到 ChatGPT 当前对话，点「＋」→「文件」，在安卓系统文件选择器左上角打开菜单，选「墨页手写」→「本次手写.png」。只有打开系统文件选择器时才会显示这一入口。该入口仅列出最近一次点「文件选图」生成的临时图片。请先完成本次添加，再准备下一张。
+![墨页设置页的启用、切换、打开 ChatGPT 三个按钮和独立试写区](docs/media/setup.png)
 
-## 隐私和草稿
+如果系统没有自动跳转，在设置中搜索「管理输入法」。连接实体键盘时，检查系统是否允许同时显示屏幕键盘。
 
-- 无联网、相册读取、录音、悬浮窗和无障碍权限。通过 Android 自带输入法接口查看目标包名、输入框类型和其支持的图片格式，不主动读取对话文字。
-- 试写区和键盘的草稿各自保存在内存中。在同一应用的不同对话间切换时，画布可能保留上次笔迹。每次插图前请检查画布。清空可以撤销，进程被系统回收后草稿会丢失。
-- 临时图片写入应用私有缓存，系统可能提前回收。应用在 24 小时后拒绝读取，重新打开墨页或生成下一张临时图片时会清理过期缓存。复制会替换系统剪贴板内容，其他有权访问剪贴板的应用也可能读取它。只有主动点「更多」→「存到相册」才会写入 Pictures/InkPad。相册、剪贴板或接收应用另存的副本由各自管理。
-- Android 接收图片需要键盘和编辑器双方支持。参见 [Android 图片键盘说明](https://developer.android.com/develop/ui/views/touch-and-input/image-keyboard) 和 [ChatGPT 图片输入说明](https://help.openai.com/en/articles/8400551-chatgpt-image-inputs-faq)。
+</details>
 
-## 从源码构建
+### 试试这道题
 
-macOS 或 Linux，JDK 17，Android SDK Platform 36、Build Tools 36.0.0，另需 zip 和 openssl。设置 ANDROID_HOME 和 JAVA_HOME，将 JDK 的 bin 加入 PATH，运行 `./build.sh`。首次会创建本地签名密钥 local.p12 和口令文件 local.p12.pass，请妥善保管。也可用 INK_KEY 和 INK_PASS 指定已有密钥及口令。源码包不含发行 APK 的签名私钥，自己重新构建的版本需要先卸载不同签名的旧版本。
+画出一条抛物线，写上 **y = x²**，标出点 **(2, 4)**。添加图片后，可以这样问。
 
-测试另需 Maven、curl、unzip 和首次下载依赖的网络连接。构建后运行 `./test.sh`。使用 Robolectric 模拟 Android 14，覆盖触摸与画布、PNG、媒体库、输入框匹配、模拟输入连接、定向分享、剪贴板、文件选择、临时文件过期、设置页和键盘布局。尚未在小米平板或真实 ChatGPT 输入框中验证。
+> 能在这张图上解释一下，为什么这个点的切线斜率是 4 吗？
+
+想核对自己的解法？把推导也写上，点「检查步骤」。它和「解题」「转成文字」都只会填入提示词，图片需要另行添加。
+
+## 添加图片
+
+想留在当前对话，优先用「插入图片」。键盘会根据输入框支持的功能调整按钮，部分选项在「更多」里。
+
+| 你看到的按钮 | 怎么用 |
+| --- | --- |
+| **插入图片** | 点一下，检查输入框中是否出现缩略图。只有输入框声明支持 PNG 时才会显示此按钮。 |
+| **复制图片** | 长按输入框，选择粘贴。若只出现文件地址，请删除地址，改用「文件选图」。 |
+| **文件选图** | 点按钮生成临时图片，再从 ChatGPT 的「＋」进入「文件」，打开左上角菜单，选「墨页手写」→「本次手写.png」。 |
+| **分享给 ChatGPT** | 将图片交给 ChatGPT。系统分享可能打开新对话，原对话中的提示词不会一起转移。 |
+
+<details>
+<summary><strong>画布太小、手掌误触，或找不到刚画的图片？</strong></summary>
+
+- 点「展开」放大画布。工具栏显示不全时，可以横向滑动。
+- 开启「仅用笔」能忽略手指触摸。如果触控笔也写不了，请关闭它。
+- 橡皮会擦掉整条笔画。「清空」后可以撤销。
+- 系统文件选择器只列出最近一次点「文件选图」生成的图片。请先添加这一张，再准备下一张。普通相册里看不到这张临时图片。
+
+</details>
+
+## 隐私与草稿
+
+**键盘不联网，不读取对话正文，也不会在停笔时自动发送。** 它检查目标应用、输入框类型和支持的图片格式。请只启用你信任的输入法。
+
+- **草稿**　试写区和键盘分别把笔迹保存在内存里。切换对话可能保留上次的画布，写下一张前请先清空。系统回收进程后草稿会丢失。
+- **临时图片**　保存在私有缓存中，最多可读取 24 小时，系统也可能提前清理。只有主动点「更多」→「存到相册」才会写入相册。
+- **复制和分享**　复制会替换系统剪贴板内容，能访问剪贴板的应用也可能读取它。交给 ChatGPT 或另存到相册的副本由相应应用管理。
+
+## 开发与测试
+
+v1.1 通过了 **13 项 Robolectric 测试**，使用 Android 14 模拟环境。宣传片为界面演示，尚未在小米平板和真实 ChatGPT 输入框中验证。插图、粘贴和分享取决于接收端支持。
+
+<details>
+<summary><strong>从源码构建、签名并运行测试</strong></summary>
+
+在 macOS 或 Linux 上准备 JDK 17、Android SDK Platform 36、Build Tools 36.0.0、zip 和 openssl。设置 `ANDROID_HOME`、`JAVA_HOME`，将 JDK 的 `bin` 目录加入 `PATH`。
+
+```sh
+git clone https://github.com/bzddbz114/InkPad.git
+cd InkPad
+./build.sh
+./test.sh
+```
+
+- 构建产物为 `InkPad.apk`。首次构建会生成 `local.p12` 和 `local.p12.pass`，请妥善保管。也可通过 `INK_KEY` 和 `INK_PASS` 指定已有密钥和口令。
+- 自行签名的 APK 无法直接覆盖签名不同的发布版。安装前请先保存需要的草稿。
+- 测试另需 Maven、curl、unzip，首次运行需要联网下载依赖。测试覆盖笔迹绘制、PNG 导出、输入框匹配、图片传递、缓存过期和界面布局。
+
+</details>
+
+[安装包 SHA-256](https://github.com/bzddbz114/InkPad/releases/download/v1.1/SHA256SUMS) · [Android 图片键盘接口](https://developer.android.com/develop/ui/views/touch-and-input/image-keyboard) · [ChatGPT 图片输入说明](https://help.openai.com/en/articles/8400551-chatgpt-image-inputs-faq) · [反馈问题](https://github.com/bzddbz114/InkPad/issues)
