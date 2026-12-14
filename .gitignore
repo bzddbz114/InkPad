@@ -1,0 +1,11 @@
+.build-*
+.test/
+*.p12
+*.pass
+*.apk
+
+*.jks
+*.keystore
+local.properties
+.env
+.DS_Store

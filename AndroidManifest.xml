@@ -1,0 +1,22 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ink.pad.local" android:versionCode="2" android:versionName="1.1">
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/>
+    <queries><package android:name="com.openai.chatgpt"/></queries>
+    <application android:allowBackup="false" android:label="@string/title" android:icon="@drawable/logo" android:theme="@style/App">
+        <activity android:name=".Setup" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <service android:name=".InkService" android:label="@string/title" android:permission="android.permission.BIND_INPUT_METHOD" android:exported="true">
+            <intent-filter><action android:name="android.view.InputMethod"/></intent-filter>
+            <meta-data android:name="android.view.im" android:resource="@xml/method"/>
+        </service>
+        <provider android:name=".PngProvider" android:authorities="ink.pad.local.images" android:exported="false" android:grantUriPermissions="true"/>
+        <provider android:name=".InkFiles" android:authorities="ink.pad.local.documents"
+            android:label="@string/title" android:exported="true" android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter><action android:name="android.content.action.DOCUMENTS_PROVIDER"/></intent-filter>
+        </provider>
+    </application>
+</manifest>
