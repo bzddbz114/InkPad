@@ -1,7 +1,7 @@
-package ink.pad.local;
+package ink.pad.dual;
 
 import android.content.*;
-import ink.pad.local.Transfer.Way;
+import ink.pad.dual.Transfer.Way;
 import android.graphics.*;
 import android.net.Uri;
 import android.os.*;
@@ -15,13 +15,14 @@ final class Panel extends LinearLayout {
     final Paper paper;
     final Paper.Book book;
     final InkService ime;
+    final Client client;
     private final TextView black,blue,rubber,undo,redo,clear,penOnly,hint;
     private final TextView album,attach,share,copy,picker,altShare,altPicker;
     private final LinearLayout actions,alternatives;
     private boolean busy,large;
     private String help;
-    Panel(Context c,Paper.Book book,InkService ime){
-        super(c);setOrientation(VERTICAL);this.ime=ime;this.book=book;
+    Panel(Context c,Paper.Book book,InkService ime,Client client){
+        super(c);this.client=client;setOrientation(VERTICAL);this.ime=ime;this.book=book;
         ui=new Ui(c);setBackgroundColor(Ui.PAGE);setPadding(ui.dp(6),ui.dp(3),ui.dp(6),ui.dp(5));
         paper=new Paper(c,book);
         LinearLayout tools=ui.row(),strip=ui.row();addView(tools,-1,-2);
@@ -60,13 +61,13 @@ final class Panel extends LinearLayout {
         ui.add(actions,"更多",()->showOptions(true));
         picker=ui.add(actions,"文件选图",()->output(Way.PICKER));
         copy=ui.add(actions,"复制图片",()->output(Way.COPY));
-        share=ui.add(actions,"分享给 ChatGPT",()->output(Way.SHARE));
+        share=ui.add(actions,"分享给 "+client.label,()->output(Way.SHARE));
         attach=ui.add(actions,"插入图片",()->output(Way.INSERT));
         alternatives=ui.row();addView(alternatives,-1,-2);
         ui.style(ui.add(alternatives,"返回",()->showOptions(false)),Ui.MINT,Ui.GREEN);
         LinearLayout extras=ui.row();ui.scrollRow(alternatives,extras);
         altPicker=ui.add(extras,"文件选图",()->output(Way.PICKER));
-        altShare=ui.add(extras,"分享给 ChatGPT",()->output(Way.SHARE));
+        altShare=ui.add(extras,"分享给 "+client.label,()->output(Way.SHARE));
         album=ui.add(extras,"存到相册",()->output(Way.ALBUM));
         paper.changed=this::refresh;
         updateTarget();
@@ -78,7 +79,7 @@ final class Panel extends LinearLayout {
     }
     void updateTarget(){
         boolean direct=ime!=null&&ime.acceptsPng();
-        boolean preferShare=!direct&&Transfer.canShare(getContext());
+        boolean preferShare=!direct&&Transfer.canShare(getContext(),client);
         attach.setVisibility(direct?VISIBLE:GONE);
         share.setVisibility(preferShare?VISIBLE:GONE);
         picker.setVisibility(direct||preferShare?GONE:VISIBLE);
@@ -86,9 +87,9 @@ final class Panel extends LinearLayout {
         altShare.setVisibility(preferShare?GONE:VISIBLE);
         ui.style(copy,Color.WHITE,Ui.GREEN);
         ui.style(direct?attach:preferShare?share:copy,Ui.GREEN,Color.WHITE);
-        help=direct?"点「插入图片」添加到当前对话。没有预览时，可复制图片后粘贴。":
+        help=client.label+"  ·  "+(direct?"点「插入图片」添加到当前对话。没有预览时，可复制图片后粘贴。":
             preferShare?"分享可能打开新对话。想留在当前对话，可复制图片后长按输入框粘贴。":
-            "复制图片后，长按输入框粘贴。无法粘贴时，请点「文件选图」。";
+            "复制图片后，长按输入框粘贴。无法粘贴时，请点「文件选图」。");
         showOptions(false);
     }
     @Override protected void onMeasure(int w,int h){
@@ -152,11 +153,11 @@ final class Panel extends LinearLayout {
             return;
         }
         if(way==Way.PICKER){
-            message("在 ChatGPT 点「＋」→ 文件 → 左上角菜单 → 墨页手写 → 本次手写.png");
+            message("在 "+client.label+" 添加文件 → 左上角菜单 → 墨页手写双端版 → 本次手写.png");
             return;
         }
         if(!isAttachedToWindow() || (ime==null ? !hasWindowFocus() :
-             session!=ime.session || !InkService.eligible(ime.getCurrentInputEditorInfo()))){
+             session!=ime.session || Client.from(ime.getCurrentInputEditorInfo())!=client || !InkService.eligible(ime.getCurrentInputEditorInfo()))){
             message("输入位置已改变，图片未传出。请回到原对话重试。");
             return;
         }
@@ -166,17 +167,17 @@ final class Panel extends LinearLayout {
                     message(ime.attach(uri)?"请检查图片预览。未显示时，可复制图片后粘贴。":"未插入。请复制图片后粘贴，或点「更多」选择其他方式。");
                     break;
                 case SHARE:
-                    Transfer.share(getContext(),uri);
-                    message("请在 ChatGPT 检查图片和对话。没有预览时，可使用「文件选图」。");
+                    Transfer.share(getContext(),uri,client);
+                    message("请在 "+client.label+" 检查图片和对话。没有预览时，可使用「文件选图」。");
                     break;
                 case COPY:
                     Transfer.copy(getContext(),uri);
-                    message("图片已复制。请长按 ChatGPT 输入框粘贴，检查图片预览再发送。");
+                    message("图片已复制。请长按 "+client.label+" 输入框粘贴，检查图片预览再发送。");
                     break;
                 default:throw new IllegalArgumentException();
             }
         }catch(RuntimeException ex){
-            message(way==Way.SHARE?"未能打开 ChatGPT 分享。请复制图片后粘贴，或使用「文件选图」。":
+            message(way==Way.SHARE?"未能打开 "+client.label+" 分享。请复制图片后粘贴，或使用「文件选图」。":
                 "未能添加图片。请使用「文件选图」，再从对话的「＋」添加。");
         }
     }

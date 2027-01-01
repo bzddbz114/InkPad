@@ -1,4 +1,4 @@
-package ink.pad.local;
+package ink.pad.dual;
 
 import android.content.*;
 import android.inputmethodservice.InputMethodService;
@@ -9,8 +9,15 @@ import android.view.inputmethod.*;
 import android.widget.*;
 
 public final class InkService extends InputMethodService {
-    static final String CHAT="com.openai.chatgpt";
-    final Paper.Book book=new Paper.Book();
+    private final java.util.EnumMap<Client,Paper.Book> drafts=new java.util.EnumMap<>(Client.class);
+    private Client current;
+    private void showPanel(Client client){
+        if(panel!=null && current==client)return;
+        if(panel!=null)root.removeView(panel);
+        current=client;
+        panel=new Panel(this,drafts.computeIfAbsent(client,key->new Paper.Book()),this,client);
+        root.addView(panel,0,new FrameLayout.LayoutParams(-1,-2));
+    }
     private FrameLayout root;
     private Panel panel;
     private LinearLayout other;
@@ -19,12 +26,13 @@ public final class InkService extends InputMethodService {
     @Override public boolean onEvaluateInputViewShown(){return true;}
     @Override public View onCreateInputView(){
         root=new FrameLayout(this);
-        panel=new Panel(this,book,this);
-        root.addView(panel,new FrameLayout.LayoutParams(-1,-2));
+        panel=null;
+        Client initial=Client.from(getCurrentInputEditorInfo());
+        showPanel(initial==null?Client.CHATGPT:initial);
         Ui ui=new Ui(this);
         other=ui.column();other.setGravity(Gravity.CENTER_HORIZONTAL);
         other.setBackgroundColor(Ui.PAGE);other.setPadding(0,ui.dp(18),0,ui.dp(18));
-        other.addView(ui.text("墨页仅用于 ChatGPT 的普通文本框",15,Ui.MUTED));
+        other.addView(ui.text("墨页仅用于 ChatGPT 和 Claude 的普通文本框",15,Ui.MUTED));
         LinearLayout buttons=ui.row();other.addView(buttons);
         ui.style(ui.add(buttons,"切回上一键盘",()->{
             try{if(!switchToPreviousInputMethod())pick();}catch(RuntimeException e){pick();}
@@ -35,7 +43,7 @@ public final class InkService extends InputMethodService {
         return root;
     }
     static boolean eligible(EditorInfo e){
-        if(e==null||!CHAT.equals(e.packageName)||(e.inputType&InputType.TYPE_MASK_CLASS)!=InputType.TYPE_CLASS_TEXT)return false;
+        if(e==null||Client.from(e)==null||(e.inputType&InputType.TYPE_MASK_CLASS)!=InputType.TYPE_CLASS_TEXT)return false;
         int v=e.inputType&InputType.TYPE_MASK_VARIATION;
         return v!=InputType.TYPE_TEXT_VARIATION_PASSWORD&&v!=InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
             &&v!=InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD;
@@ -49,6 +57,7 @@ public final class InkService extends InputMethodService {
     private void display(EditorInfo e){
         if(root==null)return;
         boolean show=eligible(e);
+        if(show)showPanel(Client.from(e));
         panel.setVisibility(show?View.VISIBLE:View.GONE);
         other.setVisibility(show?View.GONE:View.VISIBLE);
         if(show)panel.updateTarget();

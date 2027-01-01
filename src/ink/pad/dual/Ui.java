@@ -1,4 +1,4 @@
-package ink.pad.local;
+package ink.pad.dual;
 
 import android.content.Context;
 import android.graphics.*;

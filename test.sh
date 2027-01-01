@@ -16,6 +16,6 @@ if [ ! -f "deps/$J" ]; then
 fi
 for i in deps/*.aar; do unzip -p "$i" classes.jar > "$i.jar"; done
 mkdir -p testclasses/com/android/tools
-printf 'android_resource_apk=%s/InkPad.apk\nandroid_merged_manifest=%s/AndroidManifest.xml\nandroid_custom_package=ink.pad.local\n' "$BASE" "$BASE" > testclasses/com/android/tools/test_config.properties
+printf 'android_resource_apk=%s/InkPad.apk\nandroid_merged_manifest=%s/AndroidManifest.xml\nandroid_custom_package=ink.pad.dual\n' "$BASE" "$BASE" > testclasses/com/android/tools/test_config.properties
 javac --release 11 -proc:none -encoding UTF-8 -cp "$ANDROID_HOME/platforms/android-36/android.jar:deps/*:../$D/classes" -d testclasses ../tests/*.java
-java --add-opens=java.base/java.io=ALL-UNNAMED -Drobolectric.offline=true -Drobolectric.dependency.dir="$PWD/deps" -cp "testclasses:../$D/classes:deps/*" org.junit.runner.JUnitCore ink.pad.local.InkTest
+java --add-opens=java.base/java.io=ALL-UNNAMED -Drobolectric.offline=true -Drobolectric.dependency.dir="$PWD/deps" -cp "testclasses:../$D/classes:deps/*" org.junit.runner.JUnitCore ink.pad.dual.InkTest

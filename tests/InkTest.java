@@ -1,4 +1,4 @@
-package ink.pad.local;
+package ink.pad.dual;
 import static org.junit.Assert.*;
 import android.content.*;
 import android.content.pm.*;
@@ -26,7 +26,7 @@ public class InkTest {
     Context c;
     @Before public void before(){c=RuntimeEnvironment.getApplication();}
     private EditorInfo info(String... types){
-        EditorInfo e=new EditorInfo();e.packageName=InkService.CHAT;e.inputType=InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE;e.contentMimeTypes=types;return e;
+        EditorInfo e=new EditorInfo();e.packageName=Client.CHATGPT.pkg;e.inputType=InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE;e.contentMimeTypes=types;return e;
     }
     @Test public void inputRouting(){
         assertFalse(InkService.supports(info()));
@@ -71,7 +71,7 @@ public class InkTest {
         assertThrows(FileNotFoundException.class,()->provider.openFile(Uri.withAppendedPath(u,".."),"r"));
     }
     @Test public void panelSize(){
-        Panel p=new Panel(c,new Paper.Book(),null);
+        Panel p=new Panel(c,new Paper.Book(),null,Client.CHATGPT);
         p.measure(View.MeasureSpec.makeMeasureSpec(760,1073741824),View.MeasureSpec.makeMeasureSpec(364,1073741824));
         p.layout(0,0,760,364);assertTrue(p.paper.getHeight()>190);
     }
@@ -177,16 +177,16 @@ public class InkTest {
     @Test public void shareIsReadOnlyAndTargeted()throws Exception{
         Uri u=PngProvider.stage(c,sample().book.export());
         InkService ime=Robolectric.setupService(InkService.class);
-        Transfer.share(ime,u);
+        Transfer.share(ime,u,Client.CHATGPT);
         Intent intent=shadowOf(RuntimeEnvironment.getApplication()).getNextStartedActivity();
         assertEquals(Intent.ACTION_SEND,intent.getAction());
-        assertEquals(InkService.CHAT,intent.getPackage());
+        assertEquals(Client.CHATGPT.pkg,intent.getPackage());
         assertEquals("image/png",intent.getType());
         assertEquals(u,intent.getParcelableExtra(Intent.EXTRA_STREAM,Uri.class));
         assertEquals(u,intent.getClipData().getItemAt(0).getUri());
         assertEquals(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_ACTIVITY_NEW_TASK,intent.getFlags());
         assertFalse(intent.hasExtra(Intent.EXTRA_TEXT));
-        assertEquals(Intent.FLAG_GRANT_READ_URI_PERMISSION,Transfer.shareIntent(u,false).getFlags());
+        assertEquals(Intent.FLAG_GRANT_READ_URI_PERMISSION,Transfer.shareIntent(u,false,Client.CHATGPT).getFlags());
     }
     @Test public void copyImageNotPlainText()throws Exception{
         Uri u=PngProvider.stage(c,sample().book.export());
@@ -248,7 +248,7 @@ public class InkTest {
         Editor ic=new Editor();ReflectionHelpers.setField(ime,"mStartedInputConnection",ic);
         ReflectionHelpers.setField(ime,"mInputConnection",ic);
         Setup a=Robolectric.buildActivity(Setup.class).setup().get();
-        Panel p=new Panel(a,sample().book,ime);
+        Panel p=new Panel(a,sample().book,ime,Client.CHATGPT);
         a.setContentView(p);
         assertTrue(p.isAttachedToWindow());
         p.output(Transfer.Way.INSERT);flush();assertEquals(1,ic.calls);
@@ -256,7 +256,7 @@ public class InkTest {
         p.output(Transfer.Way.COPY);flush();
         assertNotNull(a.getSystemService(android.content.ClipboardManager.class).getPrimaryClip());
         p.output(Transfer.Way.SHARE);flush();
-        assertEquals(InkService.CHAT,shadowOf(a).getNextStartedActivity().getPackage());
+        assertEquals(Client.CHATGPT.pkg,shadowOf(a).getNextStartedActivity().getPackage());
         p.output(Transfer.Way.PICKER);flush();
         try(Cursor rows=picker().queryChildDocuments(InkFiles.DIR,null,(String)null)){assertEquals(1,rows.getCount());}
         assertNull(album.image);
@@ -266,18 +266,18 @@ public class InkTest {
     @Test public void directShareButtonWhenReceiverIsAvailable()throws Exception{
         ResolveInfo r=new ResolveInfo();
         r.activityInfo=new ActivityInfo();
-        r.activityInfo.packageName=InkService.CHAT;
+        r.activityInfo.packageName=Client.CHATGPT.pkg;
         r.activityInfo.name="TestReceiver";
         r.activityInfo.exported=true;
         r.activityInfo.applicationInfo=new ApplicationInfo();
-        r.activityInfo.applicationInfo.packageName=InkService.CHAT;
+        r.activityInfo.applicationInfo.packageName=Client.CHATGPT.pkg;
         r.isDefault=true;
-        Intent intent=new Intent(Intent.ACTION_SEND).setType("image/png").setPackage(InkService.CHAT);
+        Intent intent=new Intent(Intent.ACTION_SEND).setType("image/png").setPackage(Client.CHATGPT.pkg);
         shadowOf(c.getPackageManager()).addResolveInfoForIntent(intent,r);
-        assertTrue(Transfer.canShare(c));
+        assertTrue(Transfer.canShare(c,Client.CHATGPT));
         InkService ime=Robolectric.setupService(InkService.class);
         ReflectionHelpers.setField(ime,"mInputEditorInfo",info());
-        Panel panel=new Panel(c,sample().book,ime);
+        Panel panel=new Panel(c,sample().book,ime,Client.CHATGPT);
         TextView share=ReflectionHelpers.getField(panel,"share"),attach=ReflectionHelpers.getField(panel,"attach");
         assertEquals(View.VISIBLE,share.getVisibility());assertTrue(share.isEnabled());
         assertEquals(View.GONE,attach.getVisibility());
@@ -291,5 +291,83 @@ public class InkTest {
         ReflectionHelpers.setField(ime,"mInputEditorInfo",info("image/png"));panel.updateTarget();
         assertEquals(View.VISIBLE,attach.getVisibility());
         assertEquals(View.GONE,share.getVisibility());
+    }
+
+    private EditorInfo claude(String... types){
+        EditorInfo editor=info(types);
+        editor.packageName="com.anthropic.claude";
+        return editor;
+    }
+    private void focus(InkService ime,EditorInfo e){
+        ReflectionHelpers.setField(ime,"mInputEditorInfo",e);
+        ime.onStartInput(e,false);
+    }
+    @Test public void claudeRouting(){
+        assertTrue(InkService.eligible(claude()));
+        assertTrue(InkService.supports(claude("image/*")));
+        assertFalse(InkService.supports(claude("text/plain")));
+        EditorInfo e=claude("image/png");
+        e.inputType=InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD;
+        assertFalse(InkService.eligible(e));
+        e=claude();e.packageName+=".other";assertFalse(InkService.eligible(e));
+    }
+    @Test public void separateDrafts(){
+        InkService ime=Robolectric.setupService(InkService.class);
+        FrameLayout root=(FrameLayout)ime.onCreateInputView();
+        focus(ime,info());
+        Panel chat=(Panel)root.getChildAt(0);
+        chat.book.edit(sample().book.lines);
+        focus(ime,claude("image/png"));
+        Panel second=(Panel)root.getChildAt(0);
+        assertEquals(Client.CLAUDE,second.client);
+        assertTrue(second.book.lines.isEmpty());
+        assertTrue(second.book.past.isEmpty());
+        TextView share=ReflectionHelpers.getField(second,"altShare");
+        assertEquals("分享给 Claude",share.getText().toString());
+        focus(ime,info());
+        Panel restored=(Panel)root.getChildAt(0);
+        assertSame(chat.book,restored.book);
+        assertEquals(1,restored.book.lines.size());
+    }
+    @Test public void claudeTransferAndSwitch()throws Exception{
+        InkService ime=Robolectric.setupService(InkService.class);
+        focus(ime,claude("image/png"));
+        class Receiver extends BaseInputConnection {
+            int calls;
+            Receiver(){super(new View(c),true);}
+            @Override public boolean commitContent(InputContentInfo img,int flags,Bundle opts){
+                assertTrue(img.getDescription().hasMimeType("image/png"));
+                assertEquals(PngProvider.AUTH,img.getContentUri().getAuthority());
+                calls++;return true;
+            }
+        }
+        Receiver ic=new Receiver();
+        ReflectionHelpers.setField(ime,"mStartedInputConnection",ic);
+        ReflectionHelpers.setField(ime,"mInputConnection",ic);
+        Setup a=Robolectric.buildActivity(Setup.class).setup().get();
+        Panel p=new Panel(a,sample().book,ime,Client.CLAUDE);
+        a.setContentView(p);
+        assertTrue(ime.insert("检查步骤"));assertEquals("检查步骤",ic.getEditable().toString());
+        p.output(Transfer.Way.INSERT);flush();assertEquals(1,ic.calls);
+        p.output(Transfer.Way.SHARE);flush();
+        Intent send=shadowOf(a).getNextStartedActivity();
+        assertEquals("com.anthropic.claude",send.getPackage());
+        assertEquals("image/png",send.getType());
+        p.output(Transfer.Way.SHARE);focus(ime,info("image/png"));flush();
+        assertNull(shadowOf(a).getNextStartedActivity());
+        p.output(Transfer.Way.INSERT);flush();assertEquals(1,ic.calls);
+    }
+    @Test public void claudePreview()throws Exception{
+        InkService ime=Robolectric.setupService(InkService.class);
+        focus(ime,claude("image/png"));
+        Panel panel=new Panel(c,sample().book,ime,Client.CLAUDE);
+        int w=1000;
+        panel.measure(View.MeasureSpec.makeMeasureSpec(w,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(800,View.MeasureSpec.AT_MOST));
+        panel.layout(0,0,w,panel.getMeasuredHeight());
+        TextView button=ReflectionHelpers.getField(panel,"attach");
+        assertTrue(button.isEnabled());assertEquals(View.VISIBLE,button.getVisibility());
+        Bitmap b=Bitmap.createBitmap(w,panel.getHeight(),Bitmap.Config.ARGB_8888);
+        panel.draw(new Canvas(b));
+        PngProvider.write(b,new FileOutputStream("claude.png"));
     }
 }

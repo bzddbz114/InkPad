@@ -8,7 +8,7 @@ D=$(mktemp -d "$PWD/.build-XXXXXX")
 mkdir -p "$D/gen" "$D/classes"
 "$BT/aapt2" compile --dir res -o "$D/res.zip"
 "$BT/aapt2" link -I "$JAR" --manifest AndroidManifest.xml --java "$D/gen" -o "$D/base.apk" "$D/res.zip"
-javac -encoding UTF-8 --release 11 -cp "$JAR" -d "$D/classes" src/ink/pad/local/*.java "$D"/gen/ink/pad/local/R.java
+javac -encoding UTF-8 --release 11 -cp "$JAR" -d "$D/classes" src/ink/pad/dual/*.java "$D"/gen/ink/pad/dual/R.java
 jar cf "$D/app.jar" -C "$D/classes" .
 "$BT/d8" --min-api 29 --lib "$JAR" --output "$D" "$D/app.jar"
 (cd "$D" && zip -q -0 base.apk classes.dex)

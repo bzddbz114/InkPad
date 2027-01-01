@@ -1,4 +1,4 @@
-package ink.pad.local;
+package ink.pad.dual;
 
 import android.content.*;
 import android.database.*;
@@ -13,7 +13,7 @@ import java.io.*;
 /** The system picker lists just the last PNG explicitly prepared for file selection.
  *  The ID changes with every export so an old URI never resolves to a new sketch. */
 public final class InkFiles extends DocumentsProvider {
-    static final String AUTH="ink.pad.local.documents", DIR="ink", TITLE="墨页手写";
+    static final String AUTH="ink.pad.dual.documents", DIR="ink", TITLE="墨页手写双端版";
     private static final String[] ROOT_COLS={Root.COLUMN_ROOT_ID,Root.COLUMN_DOCUMENT_ID,
         Root.COLUMN_TITLE,Root.COLUMN_ICON,Root.COLUMN_FLAGS,Root.COLUMN_MIME_TYPES};
     private static final String[] FILE_COLS={Document.COLUMN_DOCUMENT_ID,Document.COLUMN_DISPLAY_NAME,

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="488" height="112" viewBox="0 0 244 56">
+  <rect width="244" height="56" rx="13" fill="#006752"/>
+  <path d="M38 16V33M31 26L38 33L45 26M26 33V39H50V33" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="66" y="35" fill="white" font-size="20" font-weight="600" font-family="system-ui,sans-serif">下载 APK · v1.2</text>
+</svg>

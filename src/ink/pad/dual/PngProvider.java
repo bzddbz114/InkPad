@@ -1,4 +1,4 @@
-package ink.pad.local;
+package ink.pad.dual;
 
 import android.content.*;
 import android.database.*;
@@ -12,7 +12,7 @@ import java.util.UUID;
 
 /** Only randomly named PNG files inside the private export directory are readable. */
 public final class PngProvider extends ContentProvider {
-    static final String AUTH="ink.pad.local.images";
+    static final String AUTH="ink.pad.dual.images";
     static final long TTL=24*60*60*1000L;
     private static File folder(Context c){return new File(c.getCacheDir(),"exports");}
     static void expire(Context c){
